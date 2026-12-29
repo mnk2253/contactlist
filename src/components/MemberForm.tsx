@@ -13,11 +13,36 @@ interface MemberFormProps {
   onCancel: () => void;
 }
 
+function formatDateOfBirthInput(digits: string): string {
+  if (digits.length < 2) return digits;
+  if (digits.length === 2) return `${digits}-`;
+  if (digits.length < 4) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
+  if (digits.length === 4) return `${digits.slice(0, 2)}-${digits.slice(2)}-`;
+  return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+}
+
+function getDateInputCursorPosition(value: string, digitsBeforeCursor: number): number {
+  let digitsSeen = 0;
+  let position = 0;
+
+  while (position < value.length && digitsSeen < digitsBeforeCursor) {
+    if (/\d/.test(value[position])) digitsSeen += 1;
+    position += 1;
+  }
+
+  if (value[position] === '-' && (digitsSeen === 2 || digitsSeen === 4)) {
+    position += 1;
+  }
+
+  return position;
+}
+
 export function MemberForm({ member, isAdmin = false, onSuccess, onCancel }: MemberFormProps) {
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [imageUrl, setImageUrl] = useState(member?.image_url || '');
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dateOfBirthInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState({
     name: member?.name || '',
@@ -61,6 +86,45 @@ export function MemberForm({ member, isAdmin = false, onSuccess, onCancel }: Mem
     } finally {
       setUploading(false);
     }
+  };
+
+  const handleDateOfBirthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const digitsBeforeCursor = input.value
+      .slice(0, input.selectionStart ?? input.value.length)
+      .replace(/\D/g, '').length;
+    const digits = input.value.replace(/\D/g, '').slice(0, 8);
+    const dateOfBirth = formatDateOfBirthInput(digits);
+
+    setFormData((current) => ({ ...current, date_of_birth: dateOfBirth }));
+    requestAnimationFrame(() => {
+      const cursor = getDateInputCursorPosition(dateOfBirth, Math.min(digitsBeforeCursor, digits.length));
+      dateOfBirthInputRef.current?.setSelectionRange(cursor, cursor);
+    });
+  };
+
+  const handleDateOfBirthKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
+    const cursor = input.selectionStart;
+    if (cursor === null || cursor !== input.selectionEnd) return;
+
+    const isBackspacingOverSeparator = e.key === 'Backspace' && input.value[cursor - 1] === '-';
+    const isDeletingSeparator = e.key === 'Delete' && input.value[cursor] === '-';
+    if (!isBackspacingOverSeparator && !isDeletingSeparator) return;
+
+    e.preventDefault();
+    const digits = input.value.replace(/\D/g, '');
+    const digitsBeforeCursor = input.value.slice(0, cursor).replace(/\D/g, '').length;
+    const digitToRemove = isBackspacingOverSeparator ? digitsBeforeCursor - 1 : digitsBeforeCursor;
+    const updatedDigits = `${digits.slice(0, digitToRemove)}${digits.slice(digitToRemove + 1)}`;
+    const dateOfBirth = formatDateOfBirthInput(updatedDigits);
+    const cursorDigits = isBackspacingOverSeparator ? digitToRemove : digitsBeforeCursor;
+
+    setFormData((current) => ({ ...current, date_of_birth: dateOfBirth }));
+    requestAnimationFrame(() => {
+      const nextCursor = getDateInputCursorPosition(dateOfBirth, cursorDigits);
+      dateOfBirthInputRef.current?.setSelectionRange(nextCursor, nextCursor);
+    });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -218,11 +282,13 @@ export function MemberForm({ member, isAdmin = false, onSuccess, onCancel }: Mem
                 Date of Birth
               </label>
               <input
+                ref={dateOfBirthInputRef}
                 type="text"
                 inputMode="numeric"
                 maxLength={10}
                 value={formData.date_of_birth}
-                onChange={(e) => setFormData({ ...formData, date_of_birth: e.target.value })}
+                onChange={handleDateOfBirthChange}
+                onKeyDown={handleDateOfBirthKeyDown}
                 className="mt-1 w-full rounded-lg border border-zinc-200 px-4 py-2 text-sm focus:border-zinc-900 focus:outline-none"
                 placeholder="DD-MM-YYYY"
               />
