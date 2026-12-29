@@ -20,11 +20,13 @@ import {
   Download,
   Maximize2,
   X,
-  Droplets
+  Droplets,
+  Gift
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/src/lib/utils';
 import { MemberForm } from '@/src/components/MemberForm';
+import { formatAge, getBirthDateDetails } from '@/src/lib/dateUtils';
 
 export function AdminMemberDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -148,6 +150,8 @@ export function AdminMemberDetailPage() {
       </div>
     );
   }
+
+  const birthDateDetails = getBirthDateDetails(member.date_of_birth);
 
   return (
     <>
@@ -394,6 +398,28 @@ export function AdminMemberDetailPage() {
                         </p>
                       </div>
                     </div>
+                    {birthDateDetails && (
+                      <div className="flex items-center gap-3 text-zinc-600">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
+                          <Gift size={20} />
+                        </div>
+                        <div>
+                          <p className="text-xs font-medium text-zinc-400">Date of Birth</p>
+                          <p className="font-semibold text-zinc-900">
+                            {birthDateDetails.date.toLocaleDateString(undefined, {
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric',
+                            })}
+                          </p>
+                          {birthDateDetails.age && (
+                            <p className="text-sm text-zinc-500">
+                              Age: {formatAge(birthDateDetails.age)}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

@@ -18,6 +18,7 @@ import {
   Gift
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { formatAge, getBirthDateDetails } from '@/src/lib/dateUtils';
 
 export function MemberDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -83,16 +84,15 @@ export function MemberDetailPage() {
   };
 
   const getBirthDateLabel = (value?: string) => {
-    if (!value) return null;
-    const birthDate = new Date(value);
-    if (Number.isNaN(birthDate.getTime())) return null;
+    const details = getBirthDateDetails(value);
+    if (!details) return null;
 
-    const age = new Date().getFullYear() - birthDate.getFullYear();
-    const monthDiff = new Date().getMonth() - birthDate.getMonth();
-    const dayDiff = new Date().getDate() - birthDate.getDate();
-    const actualAge = monthDiff < 0 || (monthDiff === 0 && dayDiff < 0) ? age - 1 : age;
-
-    return `${birthDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} • ${actualAge} years`;
+    const birthDate = details.date.toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    return details.age ? `${birthDate} • ${formatAge(details.age)}` : birthDate;
   };
 
   if (loading) {
