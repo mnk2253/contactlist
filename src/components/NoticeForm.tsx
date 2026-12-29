@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { supabase } from '@/src/lib/supabase';
 import { Notice } from '@/src/types';
 import { X, Loader2, Check, Upload } from 'lucide-react';
+import { compressImage } from '@/src/lib/compressImage';
 
 interface NoticeFormProps {
   notice?: Notice;
@@ -24,9 +25,12 @@ export function NoticeForm({ notice, isAdmin = false, onSuccess, onCancel }: Not
 
     try {
       setUploading(true);
-      const extension = file.name.split('.').pop();
+      const compressedFile = await compressImage(file);
+      const extension = compressedFile.type === 'image/webp' ? 'webp' : 'jpg';
       const filePath = `notice-images/${Math.random()}.${extension}`;
-      const { error: uploadError } = await supabase.storage.from('images').upload(filePath, file);
+      const { error: uploadError } = await supabase.storage
+        .from('images')
+        .upload(filePath, compressedFile, { contentType: compressedFile.type });
       if (uploadError) throw uploadError;
 
       const { data } = supabase.storage.from('images').getPublicUrl(filePath);
@@ -92,7 +96,7 @@ export function NoticeForm({ notice, isAdmin = false, onSuccess, onCancel }: Not
                   disabled={uploading}
                   className="rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
                 >
-                  {uploading ? 'Uploading...' : 'Choose Image'}
+                  {uploading ? 'Compressing and uploading...' : 'Choose Image'}
                 </button>
               </div>
             </div>

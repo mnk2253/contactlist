@@ -2,6 +2,7 @@ import React, { useState, useRef } from 'react';
 import { supabase } from '@/src/lib/supabase';
 import { LifeEvent } from '@/src/types';
 import { X, Upload, Loader2, Check, Calendar } from 'lucide-react';
+import { compressImage } from '@/src/lib/compressImage';
 
 interface EventFormProps {
   event?: LifeEvent;
@@ -29,13 +30,14 @@ export function EventForm({ event, initialName = '', initialType = 'marriage', o
 
     try {
       setUploading(true);
-      const fileExt = file.name.split('.').pop();
+      const compressedFile = await compressImage(file);
+      const fileExt = compressedFile.type === 'image/webp' ? 'webp' : 'jpg';
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `event-images/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('images')
-        .upload(filePath, file);
+        .upload(filePath, compressedFile, { contentType: compressedFile.type });
 
       if (uploadError) throw uploadError;
 
@@ -140,7 +142,7 @@ export function EventForm({ event, initialName = '', initialType = 'marriage', o
               {uploading && (
                 <div className="flex items-center gap-2 text-xs text-zinc-500">
                   <Loader2 size={12} className="animate-spin" />
-                  Uploading...
+                  Compressing and uploading...
                 </div>
               )}
             </div>

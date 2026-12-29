@@ -3,6 +3,7 @@ import { supabase } from '@/src/lib/supabase';
 import { Member } from '@/src/types';
 import { X, Upload, Loader2, Check } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { compressImage } from '@/src/lib/compressImage';
 
 interface MemberFormProps {
   member?: Member;
@@ -31,13 +32,14 @@ export function MemberForm({ member, isAdmin = false, onSuccess, onCancel }: Mem
 
     try {
       setUploading(true);
-      const fileExt = file.name.split('.').pop();
+      const compressedFile = await compressImage(file);
+      const fileExt = compressedFile.type === 'image/webp' ? 'webp' : 'jpg';
       const fileName = `${Math.random()}.${fileExt}`;
       const filePath = `member-images/${fileName}`;
 
       const { error: uploadError } = await supabase.storage
         .from('images')
-        .upload(filePath, file);
+        .upload(filePath, compressedFile, { contentType: compressedFile.type });
 
       if (uploadError) throw uploadError;
 
@@ -154,7 +156,7 @@ export function MemberForm({ member, isAdmin = false, onSuccess, onCancel }: Mem
               {uploading && (
                 <div className="flex items-center gap-2 text-xs text-zinc-500">
                   <Loader2 size={12} className="animate-spin" />
-                  Uploading...
+                  Compressing and uploading...
                 </div>
               )}
             </div>
