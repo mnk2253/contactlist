@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Member } from '@/src/types';
 import { Phone, PhoneCall, Briefcase, Calendar, Copy, Check, Share2, Droplets, Gift } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { formatDateDDMMYYYY } from '@/src/lib/dateUtils';
 
 interface MemberCardProps {
   member: Member;
@@ -143,13 +144,13 @@ export function MemberCard({ member }: MemberCardProps) {
             </div>
             <div className="flex items-center gap-1.5 text-[10px] text-zinc-400 sm:gap-2 sm:text-xs">
               <Calendar size={10} className="sm:size-3" />
-              <span>Joined {new Date(member.created_at).toLocaleDateString()}</span>
+              <span>Joined {formatDateDDMMYYYY(member.created_at)}</span>
             </div>
             {member.date_of_birth && (
               <div className="flex items-center gap-1.5 text-[10px] font-medium text-amber-600 sm:gap-2 sm:text-xs">
                 <Gift size={10} className="sm:size-3" />
                 <span>
-                  Birthday: {new Date(member.date_of_birth).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
+                  Birthday: {formatDateDDMMYYYY(member.date_of_birth)}
                 </span>
               </div>
             )}

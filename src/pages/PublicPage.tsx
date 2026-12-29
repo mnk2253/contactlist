@@ -7,6 +7,7 @@ import { MemberForm } from '@/src/components/MemberForm';
 import { NoticeForm } from '@/src/components/NoticeForm';
 import { Search, Loader2, Users, UserPlus, CheckCircle2, MessageCircle, Calendar, Phone, XCircle, Megaphone, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'motion/react';
+import { formatDateDDMMYYYY } from '@/src/lib/dateUtils';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -181,7 +182,7 @@ export function PublicPage() {
                 <div className="flex items-start justify-between gap-3">
                   <h3 className="text-xl font-bold text-zinc-900">{notices[activeNotice].title}</h3>
                   <time className="shrink-0 text-xs text-zinc-400">
-                    {new Date(notices[activeNotice].created_at).toLocaleDateString()}
+                    {formatDateDDMMYYYY(notices[activeNotice].created_at)}
                   </time>
                 </div>
                 <p className="mt-3 whitespace-pre-wrap text-sm leading-7 text-zinc-600">{notices[activeNotice].content}</p>

@@ -4,6 +4,7 @@ import { LifeEvent } from '@/src/types';
 import { Calendar, Heart, Skull, Loader2, Search, XCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/src/lib/utils';
+import { formatDateDDMMYYYY } from '@/src/lib/dateUtils';
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -178,7 +179,7 @@ export function EventsPage() {
                   <div className="mt-2 flex flex-col gap-1">
                     <div className="flex items-center gap-2 text-sm text-zinc-500">
                       <Calendar size={14} />
-                      <span>{new Date(event.date).toLocaleDateString(undefined, { dateStyle: 'long' })}</span>
+                      <span>{formatDateDDMMYYYY(event.date)}</span>
                     </div>
                     <div className="text-[11px] font-medium text-zinc-400">
                       {calculateTimeElapsed(event.date)}

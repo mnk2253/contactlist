@@ -8,6 +8,7 @@ import { EmergencyContactForm } from '@/src/components/EmergencyContactForm';
 import { NoticeForm } from '@/src/components/NoticeForm';
 import { Plus, Edit2, Trash2, Loader2, UserPlus, CheckCircle, XCircle, Users, Calendar, Heart, Skull, Phone, Search, Eye, ChevronUp, ChevronDown, ArrowUpDown, Megaphone } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { formatDateDDMMYYYY } from '@/src/lib/dateUtils';
 
 export function AdminPage() {
   const navigate = useNavigate();
@@ -333,9 +334,9 @@ export function AdminPage() {
       member.profession,
       member.phone,
       member.blood_group || '',
-      member.date_of_birth || '',
+      member.date_of_birth ? formatDateDDMMYYYY(member.date_of_birth) : '',
       member.is_approved ? 'Yes' : 'No',
-      new Date(member.created_at).toISOString().slice(0, 10)
+      formatDateDDMMYYYY(member.created_at)
     ]);
 
     const csvContent = [headers, ...rows]
@@ -592,7 +593,7 @@ export function AdminPage() {
                         </button>
                       )}
                     </td>
-                    <td className="hidden px-6 py-4 text-zinc-600 sm:table-cell">{new Date(notice.created_at).toLocaleDateString()}</td>
+                    <td className="hidden px-6 py-4 text-zinc-600 sm:table-cell">{formatDateDDMMYYYY(notice.created_at)}</td>
                     <td className="px-6 py-4 text-right">
                       <div className="flex justify-end gap-2">
                         <button onClick={() => { setEditingNotice(notice); setIsNoticeFormOpen(true); }} className="rounded-lg p-2 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900" title="Edit Notice">
@@ -652,7 +653,7 @@ export function AdminPage() {
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex flex-col">
-                        <span className="text-zinc-600">{new Date(event.date).toLocaleDateString()}</span>
+                        <span className="text-zinc-600">{formatDateDDMMYYYY(event.date)}</span>
                         <span className="text-[10px] font-medium text-zinc-400">{calculateTimeElapsed(event.date)}</span>
                       </div>
                     </td>

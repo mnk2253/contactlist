@@ -18,7 +18,7 @@ import {
   Gift
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import { formatAge, getBirthDateDetails } from '@/src/lib/dateUtils';
+import { formatAge, formatDateDDMMYYYY, getBirthDateDetails } from '@/src/lib/dateUtils';
 
 export function MemberDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -87,11 +87,7 @@ export function MemberDetailPage() {
     const details = getBirthDateDetails(value);
     if (!details) return null;
 
-    const birthDate = details.date.toLocaleDateString(undefined, {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-    });
+    const birthDate = formatDateDDMMYYYY(details.date);
     return details.age ? `${birthDate} • ${formatAge(details.age)}` : birthDate;
   };
 
@@ -230,7 +226,7 @@ export function MemberDetailPage() {
                   <div>
                     <p className="text-xs text-zinc-400">Joined On</p>
                     <p className="font-semibold text-zinc-900">
-                      {new Date(member.created_at).toLocaleDateString()}
+                      {formatDateDDMMYYYY(member.created_at)}
                     </p>
                   </div>
                 </div>

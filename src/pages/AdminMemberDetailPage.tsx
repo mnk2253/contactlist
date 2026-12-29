@@ -26,7 +26,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { cn } from '@/src/lib/utils';
 import { MemberForm } from '@/src/components/MemberForm';
-import { formatAge, getBirthDateDetails } from '@/src/lib/dateUtils';
+import { formatAge, formatDateDDMMYYYY, getBirthDateDetails } from '@/src/lib/dateUtils';
 
 export function AdminMemberDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -390,11 +390,7 @@ export function AdminMemberDetailPage() {
                       <div>
                         <p className="text-xs font-medium text-zinc-400">Joined On</p>
                         <p className="font-semibold text-zinc-900">
-                          {new Date(member.created_at).toLocaleDateString(undefined, { 
-                            year: 'numeric', 
-                            month: 'long', 
-                            day: 'numeric' 
-                          })}
+                          {formatDateDDMMYYYY(member.created_at)}
                         </p>
                       </div>
                     </div>
@@ -406,11 +402,7 @@ export function AdminMemberDetailPage() {
                         <div>
                           <p className="text-xs font-medium text-zinc-400">Date of Birth</p>
                           <p className="font-semibold text-zinc-900">
-                            {birthDateDetails.date.toLocaleDateString(undefined, {
-                              year: 'numeric',
-                              month: 'long',
-                              day: 'numeric',
-                            })}
+                            {formatDateDDMMYYYY(birthDateDetails.date)}
                           </p>
                           {birthDateDetails.age && (
                             <p className="text-sm text-zinc-500">
