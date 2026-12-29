@@ -22,3 +22,7 @@ View your app in AI Studio: https://ai.studio/apps/5ba2e11b-b34a-42ee-88bc-fece5
 ## Notices
 
 To enable admin notices, run [`supabase-notices.sql`](supabase-notices.sql) in the Supabase SQL Editor. Admins can then publish notices from the Notices tab, and published notices will appear on the public homepage.
+
+## Members
+
+To enable blood groups, dates of birth, and member approval, run [`supabase-members.sql`](supabase-members.sql) in the Supabase SQL Editor. The script safely adds missing columns and refreshes PostgREST's schema cache.

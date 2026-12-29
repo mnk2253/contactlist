@@ -92,6 +92,8 @@ export function MemberForm({ member, isAdmin = false, onSuccess, onCancel }: Mem
         alert('Error: The "is_approved" column is missing in your database. Please run the SQL provided in our chat to fix this.');
       } else if (error.message?.includes('column "blood_group" of relation "members" does not exist') || error.message?.includes('blood_group')) {
         alert('Error: The "blood_group" column is missing in your database. Please run the SQL provided in our chat to fix this.');
+      } else if (error.message?.includes("'date_of_birth' column") || error.message?.includes('date_of_birth')) {
+        alert('Error: The "date_of_birth" column is missing from the Supabase "members" table or schema cache. Run supabase-members.sql in the Supabase SQL Editor, then wait a few seconds and try again.');
       } else if (error.message?.includes('row-level security')) {
         alert('Error: Permission denied by RLS policy. Please ensure you have added a policy in Supabase to allow inserts to the "members" table.');
       } else {
