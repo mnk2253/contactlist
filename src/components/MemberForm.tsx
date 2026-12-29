@@ -4,6 +4,7 @@ import { Member } from '@/src/types';
 import { X, Upload, Loader2, Check } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
 import { compressImage } from '@/src/lib/compressImage';
+import { formatDateDDMMYYYY, parseDateDDMMYYYY } from '@/src/lib/dateUtils';
 
 interface MemberFormProps {
   member?: Member;
@@ -23,7 +24,7 @@ export function MemberForm({ member, isAdmin = false, onSuccess, onCancel }: Mem
     phone: member?.phone || '',
     profession: member?.profession || '',
     blood_group: member?.blood_group || '',
-    date_of_birth: member?.date_of_birth || '',
+    date_of_birth: member?.date_of_birth ? formatDateDDMMYYYY(member.date_of_birth) : '',
   });
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,12 +65,21 @@ export function MemberForm({ member, isAdmin = false, onSuccess, onCancel }: Mem
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    const dateOfBirth = formData.date_of_birth.trim()
+      ? parseDateDDMMYYYY(formData.date_of_birth.trim())
+      : null;
+
+    if (formData.date_of_birth.trim() && !dateOfBirth) {
+      alert('Please enter a valid date of birth in DD-MM-YYYY format.');
+      return;
+    }
+
     setLoading(true);
 
     try {
       const data = {
         ...formData,
-        date_of_birth: formData.date_of_birth || null,
+        date_of_birth: dateOfBirth,
         image_url: imageUrl,
         is_approved: member ? member.is_approved : true,
       };
@@ -208,10 +218,13 @@ export function MemberForm({ member, isAdmin = false, onSuccess, onCancel }: Mem
                 Date of Birth
               </label>
               <input
-                type="date"
+                type="text"
+                inputMode="numeric"
+                maxLength={10}
                 value={formData.date_of_birth}
                 onChange={(e) => setFormData({ ...formData, date_of_birth: e.target.value })}
                 className="mt-1 w-full rounded-lg border border-zinc-200 px-4 py-2 text-sm focus:border-zinc-900 focus:outline-none"
+                placeholder="DD-MM-YYYY"
               />
             </div>
 
